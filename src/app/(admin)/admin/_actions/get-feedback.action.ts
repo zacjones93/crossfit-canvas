@@ -7,6 +7,7 @@ import { z } from "zod"
 import { sql } from "drizzle-orm"
 import { coachFeedbackTable, coachTable } from "@/db/schema"
 import { getAllFeedbackQuestions } from "@/server/feedback-questions"
+import { getItemsForQuestion } from "@/lib/feedback/items-for-question"
 import { PAGE_SIZE_OPTIONS } from "../admin-constants"
 
 const getFeedbackSchema = z.object({
@@ -78,9 +79,7 @@ export const getFeedbackAction = createServerAction()
     const feedback = feedbackRows.map((row) => {
       const categories: Record<string, string[]> = {}
       for (const q of questions) {
-        categories[q.category] = row.items
-          .filter((item) => item.category === q.category)
-          .sort((a, b) => a.sortOrder - b.sortOrder)
+        categories[q.id] = getItemsForQuestion({ items: row.items, question: q })
           .map((item) => item.content)
       }
       return {
@@ -95,7 +94,7 @@ export const getFeedbackAction = createServerAction()
 
     return {
       feedback,
-      questions: questions.map((q) => ({ category: q.category, label: q.label })),
+      questions: questions.map((q) => ({ id: q.id, label: q.label })),
       totalCount: count,
       page,
       pageSize,

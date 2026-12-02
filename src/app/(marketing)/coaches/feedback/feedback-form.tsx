@@ -49,7 +49,7 @@ export function FeedbackForm({ coaches, questions }: { coaches: CoachOption[]; q
     defaultValues: {
       reviewerCoachId: "",
       reviewedCoachId: "",
-      ...Object.fromEntries(questions.map(q => [q.category, Array(q.itemCount).fill("")])),
+      answers: Object.fromEntries(questions.map(q => [q.id, Array(q.itemCount).fill("")])),
     },
   })
 
@@ -175,14 +175,14 @@ export function FeedbackForm({ coaches, questions }: { coaches: CoachOption[]; q
 
             {/* Dynamic Feedback Sections */}
             {questions.map((question) => (
-              <div key={question.category} className="space-y-4">
+              <div key={question.id} className="space-y-4">
                 <h3 className="text-lg font-semibold">{question.label}</h3>
                 <p className="text-sm text-muted-foreground">{question.description}</p>
                 {Array.from({ length: question.itemCount }).map((_, index) => (
                   <FormField
-                    key={`${question.category}-${index}`}
+                    key={`${question.id}-${index}`}
                     control={form.control}
-                    name={`${question.category}.${index}`}
+                    name={`answers.${question.id}.${index}`}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>#{index + 1}</FormLabel>

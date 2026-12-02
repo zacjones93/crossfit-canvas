@@ -27,6 +27,7 @@ export default async function CoachFeedbackPage() {
           <FeedbackForm
             coaches={coaches.map(c => ({ id: c.id, name: c.name }))}
             questions={questions.map(q => ({
+              id: q.id,
               category: q.category,
               label: q.label,
               description: q.description ?? "",

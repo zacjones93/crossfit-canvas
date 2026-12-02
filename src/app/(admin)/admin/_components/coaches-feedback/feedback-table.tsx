@@ -52,7 +52,7 @@ export function FeedbackTable() {
   const [coachFilter, setCoachFilter] = useQueryState("coach", { defaultValue: "" })
   const [month, setMonth] = useQueryState("month", { defaultValue: format(new Date(), "yyyy-MM") })
 
-  const [questions, setQuestions] = useState<{ category: string; label: string }[]>([])
+  const [questions, setQuestions] = useState<{ id: string; label: string }[]>([])
 
   const monthOptions = useMemo(() => getMonthOptions(), [])
 
