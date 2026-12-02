@@ -1,0 +1,1 @@
+ALTER TABLE `feedback_item` ADD `questionId` text;

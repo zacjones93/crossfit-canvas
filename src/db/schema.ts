@@ -399,6 +399,9 @@ export const feedbackItemTable = sqliteTable("feedback_item", {
   ...commonColumns,
   id: text().primaryKey().$defaultFn(() => `fbi_${createId()}`).notNull(),
   feedbackId: text().notNull().references(() => coachFeedbackTable.id),
+  // Question this answer belongs to. Null for items submitted before answers were keyed by
+  // question; those fall back to matching on `category`. No FK so questions stay deletable.
+  questionId: text(),
   category: text({ length: 100 }).notNull(),
   content: text().notNull(),
   sortOrder: integer().notNull(),

@@ -346,7 +346,7 @@ export async function sendCoachFeedbackEmail({
   recipientEmail,
 }: {
   coachName: string;
-  questions: { category: string; label: string }[];
+  questions: { id: string; label: string }[];
   feedbackEntries: { categories: Record<string, string[]> }[];
   recipientEmail: string;
 }) {

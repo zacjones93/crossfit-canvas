@@ -31,8 +31,8 @@ export const sendCoachFeedbackEmailAction = createServerAction()
     const curatedEntries = data.feedbackEntries.map((entry) => ({
       categories: Object.fromEntries(
         data.questions.map((q) => [
-          q.category,
-          (entry.categories[q.category] ?? [])
+          q.id,
+          (entry.categories[q.id] ?? [])
             .filter((item) => !item.excluded)
             .map((item) => item.revisedContent ?? item.content),
         ])

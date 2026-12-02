@@ -17,7 +17,7 @@ export interface FeedbackRow {
   categories: Record<string, string[]>
 }
 
-export function createColumns(questions: { category: string; label: string }[]): ColumnDef<FeedbackRow>[] {
+export function createColumns(questions: { id: string; label: string }[]): ColumnDef<FeedbackRow>[] {
   return [
     {
       accessorKey: "reviewerCoachName",
@@ -36,10 +36,10 @@ export function createColumns(questions: { category: string; label: string }[]):
       },
     },
     ...questions.map((q) => ({
-      id: q.category,
+      id: q.id,
       header: q.label,
       cell: ({ row }: { row: { original: FeedbackRow } }) => {
-        const items = row.original.categories[q.category] ?? []
+        const items = row.original.categories[q.id] ?? []
         return (
           <ul className="list-disc list-inside space-y-1 text-sm">
             {items.map((item: string, i: number) => (

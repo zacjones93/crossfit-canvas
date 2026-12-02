@@ -1,6 +1,7 @@
 import { z } from "zod"
 
 export interface FeedbackQuestionConfig {
+  id: string
   category: string
   label: string
   description: string
@@ -8,10 +9,12 @@ export interface FeedbackQuestionConfig {
   itemCount: number
 }
 
+// Answers are keyed by question id, never category: admins use `category` as a shared
+// section name, so several questions can carry the same one.
 export function createCoachFeedbackSchema({ coachIds, questions }: { coachIds: string[]; questions: FeedbackQuestionConfig[] }) {
-  const categoryFields: Record<string, z.ZodArray<z.ZodString>> = {}
+  const answerFields: Record<string, z.ZodArray<z.ZodString>> = {}
   for (const q of questions) {
-    categoryFields[q.category] = z.array(z.string().min(1, "This field is required")).length(q.itemCount)
+    answerFields[q.id] = z.array(z.string().trim().min(1, "This field is required")).length(q.itemCount)
   }
 
   return z.object({
@@ -21,17 +24,16 @@ export function createCoachFeedbackSchema({ coachIds, questions }: { coachIds: s
     reviewedCoachId: z.string().refine((val) => coachIds.includes(val), {
       message: "Please select a valid coach",
     }),
-    ...categoryFields,
+    answers: z.object(answerFields),
   }).refine((data) => data.reviewerCoachId !== data.reviewedCoachId, {
     message: "You cannot review yourself",
     path: ["reviewedCoachId"],
   })
 }
 
-// The dynamic category fields aren't inferrable at the type level since they
-// come from the DB at runtime, so we extend the base shape with an index sig.
-export type CoachFeedbackFormData = {
+// Question ids come from the DB at runtime, so answers can't be typed per question.
+export interface CoachFeedbackFormData {
   reviewerCoachId: string
   reviewedCoachId: string
-  [category: string]: string | string[]
+  answers: Record<string, string[]>
 }

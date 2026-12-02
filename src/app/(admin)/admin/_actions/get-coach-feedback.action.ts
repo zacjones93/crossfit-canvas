@@ -7,6 +7,7 @@ import { z } from "zod"
 import { coachFeedbackTable, coachTable } from "@/db/schema"
 import { eq } from "drizzle-orm"
 import { getAllFeedbackQuestions } from "@/server/feedback-questions"
+import { getItemsForQuestion } from "@/lib/feedback/items-for-question"
 
 const getCoachFeedbackSchema = z.object({
   coachSlug: z.string().min(1),
@@ -52,9 +53,7 @@ const getCoachFeedbackHandler = async ({ input }: { input: { coachSlug: string }
       hasAnnotation: boolean
     }>> = {}
     for (const q of questions) {
-      categories[q.category] = row.items
-        .filter((item) => item.category === q.category)
-        .sort((a, b) => a.sortOrder - b.sortOrder)
+      categories[q.id] = getItemsForQuestion({ items: row.items, question: q })
         .map((item) => ({
           id: item.id,
           content: item.content,
@@ -82,7 +81,7 @@ const getCoachFeedbackHandler = async ({ input }: { input: { coachSlug: string }
     credentials: coach.credentials,
     totalCount: feedbackRows.length,
     feedbackEntries,
-    questions: questions.map((q) => ({ category: q.category, label: q.label })),
+    questions: questions.map((q) => ({ id: q.id, label: q.label })),
     dateRange: { from: earliestDate, to: latestDate },
   }
 }

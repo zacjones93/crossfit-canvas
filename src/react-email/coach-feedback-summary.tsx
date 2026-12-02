@@ -16,7 +16,7 @@ interface FeedbackEntry {
 }
 
 interface QuestionMeta {
-  category: string;
+  id: string;
   label: string;
 }
 
@@ -52,10 +52,10 @@ export const CoachFeedbackSummaryEmail = ({
                 </Text>
 
                 {questions.map((q) => {
-                  const items = entry.categories[q.category] ?? [];
+                  const items = entry.categories[q.id] ?? [];
                   if (items.length === 0) return null;
                   return (
-                    <React.Fragment key={q.category}>
+                    <React.Fragment key={q.id}>
                       <Text style={infoLabel}>{q.label}:</Text>
                       {items.map((item, i) => (
                         <Text key={i} style={listItem}>
@@ -80,8 +80,8 @@ export const CoachFeedbackSummaryEmail = ({
 CoachFeedbackSummaryEmail.PreviewProps = {
   coachName: "Jon Williams",
   questions: [
-    { category: "liked", label: "Things You Liked" },
-    { category: "improvement", label: "Areas for Improvement" },
+    { id: "liked", label: "Things You Liked" },
+    { id: "improvement", label: "Areas for Improvement" },
   ],
   feedbackEntries: [
     {

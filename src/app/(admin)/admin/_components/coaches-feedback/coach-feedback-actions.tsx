@@ -25,7 +25,7 @@ interface FeedbackEntry {
 
 interface CoachFeedbackActionsProps {
   coachName: string
-  questions: { category: string; label: string }[]
+  questions: { id: string; label: string }[]
   feedbackEntries: FeedbackEntry[]
 }
 
@@ -53,7 +53,7 @@ export function CoachFeedbackActions({ coachName, questions, feedbackEntries }: 
       lines.push("---")
 
       for (const question of questions) {
-        const items = entry.categories[question.category] ?? []
+        const items = entry.categories[question.id] ?? []
         if (items.length === 0) continue
         lines.push(`${question.label}:`)
         for (const item of items) {
@@ -105,7 +105,7 @@ export function CoachFeedbackActions({ coachName, questions, feedbackEntries }: 
       y += 8
 
       for (const question of questions) {
-        const items = entry.categories[question.category] ?? []
+        const items = entry.categories[question.id] ?? []
         if (items.length === 0) continue
 
         checkPageBreak(10 + items.length * 7)

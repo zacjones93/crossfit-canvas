@@ -24,7 +24,7 @@ interface FeedbackEntry {
 }
 
 interface Question {
-  category: string
+  id: string
   label: string
 }
 
@@ -47,8 +47,8 @@ export function FeedbackViewToggle({ coachName, questions, feedbackEntries }: Fe
   const curatedEntries = feedbackEntries.map((entry) => ({
     categories: Object.fromEntries(
       questions.map((q) => [
-        q.category,
-        (entry.categories[q.category] ?? [])
+        q.id,
+        (entry.categories[q.id] ?? [])
           .filter((item) => !item.excluded)
           .map((item) => item.revisedContent ?? item.content),
       ])
@@ -110,11 +110,11 @@ export function FeedbackViewToggle({ coachName, questions, feedbackEntries }: Fe
             <CardContent>
               <div className="grid gap-4 md:grid-cols-2">
                 {questions.map((question) => {
-                  const items = entry.categories[question.category] ?? []
+                  const items = entry.categories[question.id] ?? []
                   const visibleItems = showCurated ? items.filter((i) => !i.excluded) : items
                   if (visibleItems.length === 0) return null
                   return (
-                    <div key={question.category}>
+                    <div key={question.id}>
                       <h4 className="text-sm font-semibold flex items-center gap-1.5 mb-2">
                         {question.label}
                       </h4>
