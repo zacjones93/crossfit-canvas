@@ -30,6 +30,18 @@ import {
 } from "@/schemas/coach-feedback.schema"
 import { submitCoachFeedbackAction } from "./feedback.action"
 import { CheckCircle2 } from "lucide-react"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { emptyFeedbackValues, useFeedbackDraft } from "./use-feedback-draft"
 
 interface CoachOption {
   id: string
@@ -46,12 +58,19 @@ export function FeedbackForm({ coaches, questions }: { coaches: CoachOption[]; q
 
   const form = useForm<CoachFeedbackFormData>({
     resolver: zodResolver(coachFeedbackSchema),
-    defaultValues: {
-      reviewerCoachId: "",
-      reviewedCoachId: "",
-      answers: Object.fromEntries(questions.map(q => [q.id, Array(q.itemCount).fill("")])),
-    },
+    defaultValues: emptyFeedbackValues(questions),
   })
+
+  const { savedAt, isRestored, clearDraft } = useFeedbackDraft({
+    form,
+    coachIds: coaches.map((c) => c.id),
+    questions,
+  })
+
+  function clearForm() {
+    clearDraft()
+    form.reset(emptyFeedbackValues(questions))
+  }
 
   const selectedReviewer = form.watch("reviewerCoachId")
 
@@ -68,6 +87,7 @@ export function FeedbackForm({ coaches, questions }: { coaches: CoachOption[]; q
       onSuccess: () => {
         toast.dismiss()
         toast.success("Feedback submitted successfully!")
+        clearForm()
         setIsSuccess(true)
       },
     }
@@ -90,7 +110,7 @@ export function FeedbackForm({ coaches, questions }: { coaches: CoachOption[]; q
             <Button
               onClick={() => {
                 setIsSuccess(false)
-                form.reset()
+                clearForm()
               }}
               variant="outline"
             >
@@ -110,6 +130,33 @@ export function FeedbackForm({ coaches, questions }: { coaches: CoachOption[]; q
             onSubmit={form.handleSubmit(handleSubmit)}
             className="space-y-8"
           >
+            <div className="flex items-center justify-between gap-4 text-sm text-muted-foreground">
+              <p aria-live="polite">
+                {savedAt
+                  ? `${isRestored ? "Restored your saved draft. " : ""}Draft saved on this device at ${new Date(savedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`
+                  : "Your answers save automatically on this device."}
+              </p>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button type="button" variant="outline" size="sm" className="shrink-0">
+                    Clear form
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Clear the whole form?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This erases every answer and the saved draft on this device. It can&apos;t be undone.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={clearForm}>Clear form</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
+
             {/* Coach Selection */}
             <div className="grid gap-6 sm:grid-cols-2">
               <FormField
@@ -119,7 +166,8 @@ export function FeedbackForm({ coaches, questions }: { coaches: CoachOption[]; q
                   <FormItem>
                     <FormLabel>Your Name</FormLabel>
                     <Select
-                      onValueChange={field.onChange}
+                      // Radix Select emits "" when its value is set programmatically (draft restore), which would wipe it.
+                      onValueChange={(value) => value && field.onChange(value)}
                       value={field.value}
                     >
                       <FormControl>
@@ -147,7 +195,8 @@ export function FeedbackForm({ coaches, questions }: { coaches: CoachOption[]; q
                   <FormItem>
                     <FormLabel>Coach Being Reviewed</FormLabel>
                     <Select
-                      onValueChange={field.onChange}
+                      // Radix Select emits "" when its value is set programmatically (draft restore), which would wipe it.
+                      onValueChange={(value) => value && field.onChange(value)}
                       value={field.value}
                     >
                       <FormControl>
