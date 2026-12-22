@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { FeedbackForm } from "./feedback-form"
 import { getAllCoaches } from "@/server/coaches"
+import { getReviewCountsThisMonth } from "@/server/coach-review-counts"
 import { getAllActiveFeedbackQuestions } from "@/server/feedback-questions"
 
 export const metadata: Metadata = {
@@ -9,8 +10,11 @@ export const metadata: Metadata = {
 }
 
 export default async function CoachFeedbackPage() {
-  const coaches = await getAllCoaches()
-  const questions = await getAllActiveFeedbackQuestions()
+  const [coaches, questions, reviewCounts] = await Promise.all([
+    getAllCoaches(),
+    getAllActiveFeedbackQuestions(),
+    getReviewCountsThisMonth(),
+  ])
 
   return (
     <main className="py-16 md:py-24">
@@ -25,7 +29,7 @@ export default async function CoachFeedbackPage() {
             </p>
           </div>
           <FeedbackForm
-            coaches={coaches.map(c => ({ id: c.id, name: c.name }))}
+            coaches={coaches.map(c => ({ id: c.id, name: c.name, reviewCount: reviewCounts.get(c.id) ?? 0 }))}
             questions={questions.map(q => ({
               id: q.id,
               category: q.category,

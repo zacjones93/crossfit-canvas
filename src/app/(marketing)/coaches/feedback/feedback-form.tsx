@@ -5,9 +5,11 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useServerAction } from "zsa-react"
 import { toast } from "sonner"
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -46,10 +48,13 @@ import { emptyFeedbackValues, useFeedbackDraft } from "./use-feedback-draft"
 interface CoachOption {
   id: string
   name: string
+  /** Reviews received this month */
+  reviewCount: number
 }
 
 export function FeedbackForm({ coaches, questions }: { coaches: CoachOption[]; questions: FeedbackQuestionConfig[] }) {
   const [isSuccess, setIsSuccess] = useState(false)
+  const router = useRouter()
 
   const coachFeedbackSchema = createCoachFeedbackSchema({
     coachIds: coaches.map((c) => c.id),
@@ -89,6 +94,8 @@ export function FeedbackForm({ coaches, questions }: { coaches: CoachOption[]; q
         toast.success("Feedback submitted successfully!")
         clearForm()
         setIsSuccess(true)
+        // Pull fresh review counts for "Submit Another"
+        router.refresh()
       },
     }
   )
@@ -211,11 +218,12 @@ export function FeedbackForm({ coaches, questions }: { coaches: CoachOption[]; q
                           )
                           .map((coach) => (
                             <SelectItem key={coach.id} value={coach.id}>
-                              {coach.name}
+                              {coach.name} ({coach.reviewCount} {coach.reviewCount === 1 ? "review" : "reviews"})
                             </SelectItem>
                           ))}
                       </SelectContent>
                     </Select>
+                    <FormDescription>Counts show reviews received this month.</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
