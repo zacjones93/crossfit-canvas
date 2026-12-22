@@ -12,10 +12,7 @@ import { PAGE_SIZE_OPTIONS } from "../../admin-constants"
 import { useQueryState } from "nuqs"
 import { format, subMonths } from "date-fns"
 import { fromZonedTime } from "date-fns-tz"
-
-// Gym timezone — anchors monthly review cycles so boundaries
-// are consistent regardless of where the admin browses from.
-const GYM_TIMEZONE = "America/Denver"
+import { GYM_TIMEZONE } from "@/lib/feedback/review-month"
 
 function getMonthOptions() {
   const options = []
