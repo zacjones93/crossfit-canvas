@@ -14,6 +14,12 @@
     ],
     // Minification helps to keep the Worker bundle size down and improve start up time.
     "minify": true,
+    /**
+     * esbuild's keepNames wraps functions with a `__name(fn, "name")` helper. next-themes
+     * inlines its theme script via `fn.toString()`, so the helper leaks into the HTML where
+     * it is undefined ("ReferenceError: e is not defined") and the theme isn't applied pre-hydration.
+     */
+    "keep_names": false,
     "assets": {
       "binding": "ASSETS",
       "directory": ".open-next/assets"
