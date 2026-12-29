@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Metadata } from "next";
 import { Hero } from "@/components/landing/hero";
 import { SocialProof } from "@/components/landing/social-proof";
@@ -18,6 +19,12 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <main>
+      <Link
+        href="/classic"
+        className="block bg-amber-400 px-4 py-3 text-center font-bold text-black hover:underline"
+      >
+        Canvas Classic · July 9–11, 2027 · Explore divisions and register →
+      </Link>
       <Hero />
       <SocialProof />
       <GettingStarted />
