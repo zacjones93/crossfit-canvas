@@ -7,6 +7,12 @@ import { AthleteGuide } from "./athlete-guide";
 const eventUrl = "https://competitioncorner.net/events/23397";
 const instagram = "https://www.instagram.com/thecanvasclassic/";
 const logo = "/assets/canvas-classic-2027.png";
+const socialImage = {
+  url: "/assets/canvas-classic-2027-social.jpg",
+  width: 1200,
+  height: 630,
+  alt: "Canvas Classic, July 9–11, 2027 in Caldwell, Idaho. Petar Arbov celebrates on the competition floor.",
+};
 const title = "Canvas Classic 2027 | July 9–11 in Caldwell, Idaho";
 const description =
   "Compete at CrossFit Canvas in teams of two or four. Compare all 17 divisions, prices, competition days and athlete guidelines for the inaugural Canvas Classic.";
@@ -20,8 +26,13 @@ export const metadata: Metadata = {
     "Caldwell",
     "Team competition",
   ],
-  openGraph: { title, description, url: "/classic", images: [logo] },
-  twitter: { card: "summary", title, description, images: [logo] },
+  openGraph: { title, description, url: "/classic", images: [socialImage] },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: [socialImage],
+  },
 };
 
 function Register() {
